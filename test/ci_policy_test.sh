@@ -13,7 +13,7 @@ fail() {
 }
 
 validate_workflow_steps() {
-  awk -v expected_fence="openai/fence@3adf166ea8ce0825b368ec4344b084f4875458e2" '
+  awk -v expected_fence="openai/fence@6782d29c6b53c857e5a19ac0cc890169c4513bdf" '
     function trim(value) {
       sub(/^[[:space:]]+/, "", value)
       sub(/[[:space:]]+$/, "", value)
@@ -51,7 +51,7 @@ validate_workflow_steps() {
           step_name = value
         } else if (key == "uses") {
           step_uses = value
-          if (raw ~ /#[[:space:]]*pin@v0\.14\.0[[:space:]]*$/) {
+          if (raw ~ /#[[:space:]]*pin@v0\.15\.0[[:space:]]*$/) {
             fence_pin_comment = "true"
           }
         } else if (key == "with" && value == "") {
@@ -130,7 +130,7 @@ validate_workflow_steps() {
           report("Fence step " step_number " must be named fence")
         }
         if (step_uses != expected_fence || !fence_pin_comment) {
-          report("Fence step " step_number " must use the verified v0.14.0 release pin")
+          report("Fence step " step_number " must use the verified v0.15.0 release pin")
         }
         if (!first_step) {
           report("Fence step " step_number " must be the first meaningful step")
@@ -293,7 +293,7 @@ quoted_fence_fixture=$(
     '    runs-on: ubuntu-24.04' \
     '    steps:' \
     '      - name: fence' \
-    "        'uses': openai/fence@3adf166ea8ce0825b368ec4344b084f4875458e2 # pin@v0.14.0"
+    "        'uses': openai/fence@6782d29c6b53c857e5a19ac0cc890169c4513bdf # pin@v0.15.0"
 )
 validate_workflow_steps <(printf '%s\n' "$quoted_fence_fixture") >/dev/null 2>&1 || fail "quoted Fence action regression fixture failed"
 
@@ -304,7 +304,7 @@ audit_fence_fixture=$(
     '    runs-on: ubuntu-24.04' \
     '    steps:' \
     '      - name: fence' \
-    '        uses: openai/fence@3adf166ea8ce0825b368ec4344b084f4875458e2 # pin@v0.14.0' \
+    '        uses: openai/fence@6782d29c6b53c857e5a19ac0cc890169c4513bdf # pin@v0.15.0' \
     '        with:' \
     '          mode: audit'
 )
@@ -318,7 +318,7 @@ spoofed_fence_fixture=$(
     '  test:' \
     '    runs-on: ubuntu-24.04' \
     '    steps:' \
-    "      - 'uses': openai/fence@3adf166ea8ce0825b368ec4344b084f4875458e2 # pin@v0.14.0" \
+    "      - 'uses': openai/fence@6782d29c6b53c857e5a19ac0cc890169c4513bdf # pin@v0.15.0" \
     '        name: restrict network' \
     '      - name: fence' \
     '        run: echo spoof'
@@ -364,31 +364,31 @@ release_fence_policy=$(
 expected_release_fence_policy=$(
   cat <<'POLICY'
 [build]
-uses: openai/fence@3adf166ea8ce0825b368ec4344b084f4875458e2 # pin@v0.14.0
+uses: openai/fence@6782d29c6b53c857e5a19ac0cc890169c4513bdf # pin@v0.15.0
 with:
   allow_github_artifacts: true
 [attest]
-uses: openai/fence@3adf166ea8ce0825b368ec4344b084f4875458e2 # pin@v0.14.0
+uses: openai/fence@6782d29c6b53c857e5a19ac0cc890169c4513bdf # pin@v0.15.0
 with:
   allow_github_artifacts: true
   allowlist: |
     fulcio.sigstore.dev
     rekor.sigstore.dev
 [verify]
-uses: openai/fence@3adf166ea8ce0825b368ec4344b084f4875458e2 # pin@v0.14.0
+uses: openai/fence@6782d29c6b53c857e5a19ac0cc890169c4513bdf # pin@v0.15.0
 with:
   allow_github_artifacts: true
   allowlist: |
     tuf-repo-cdn.sigstore.dev
     tuf-repo.github.com
 [release]
-uses: openai/fence@3adf166ea8ce0825b368ec4344b084f4875458e2 # pin@v0.14.0
+uses: openai/fence@6782d29c6b53c857e5a19ac0cc890169c4513bdf # pin@v0.15.0
 with:
   allow_github_artifacts: true
   allowlist: |
     uploads.github.com
 [release_info]
-uses: openai/fence@3adf166ea8ce0825b368ec4344b084f4875458e2 # pin@v0.14.0
+uses: openai/fence@6782d29c6b53c857e5a19ac0cc890169c4513bdf # pin@v0.15.0
 with:
   allow_github_artifacts: true
 POLICY
